@@ -49,6 +49,15 @@ test('initial state', async (b) => {
   await context.close();
 });
 
+for (const [w, h] of [[390, 844], [844, 390], [1440, 900]]) {
+  test(`"Until SI." stays on one line at ${w}x${h}`, async (b) => {
+    const { context, page } = await open(b, { viewport: { width: w, height: h } });
+    const rects = await page.$eval('.teams .violet', (el) => el.getClientRects().length);
+    assert.equal(rects, 1);
+    await context.close();
+  });
+}
+
 test('separate storage key', async (b) => {
   const { context, page } = await open(b);
   await page.evaluate(() => localStorage.setItem('el-clasico-bingo:v1', JSON.stringify(Array(25).fill(true))));
