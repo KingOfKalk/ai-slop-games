@@ -220,6 +220,58 @@ test('reset stops fireworks', async (b) => {
   await context.close();
 });
 
+const banner = (page) => page.evaluate(() => {
+  const m = document.querySelector('#bingo-banner .multi');
+  return { multi: m.hidden ? null : m.textContent, shots: document.querySelector('#bingo-banner .small').textContent };
+});
+// Taps that end with one tap completing 2 lines (column 4 + diagonal) and 3 lines (row 0 + column 0 + diagonal).
+const DOUBLE_SETUP = [4, 9, 14, 19, 0, 6, 18];
+const TRIPLE_SETUP = [1, 2, 3, 4, 5, 10, 15, 20, 6, 18, 24];
+
+test('banner: single bingo', async (b) => {
+  const { context, page } = await open(b);
+  await tap(page, 10, 11, 13, 14);
+  assert.deepEqual(await banner(page), { multi: null, shots: '5 Kurze' });
+  await context.close();
+});
+
+test('banner: double bingo', async (b) => {
+  const { context, page } = await open(b);
+  await tap(page, ...DOUBLE_SETUP);
+  assert.equal((await events(page)).length, 0);
+  await tap(page, 24);
+  assert.deepEqual((await events(page)).map((l) => l.length), [2]);
+  assert.deepEqual(await banner(page), { multi: 'DOPPEL', shots: '10 Kurze' });
+  await context.close();
+});
+
+test('banner: triple bingo', async (b) => {
+  const { context, page } = await open(b);
+  await tap(page, ...TRIPLE_SETUP);
+  assert.equal((await events(page)).length, 0);
+  await tap(page, 0);
+  assert.deepEqual((await events(page)).map((l) => l.length), [3]);
+  assert.deepEqual(await banner(page), { multi: 'DREIFACH', shots: '15 Kurze' });
+  await context.close();
+});
+
+test('banner: single after double hides the multi line', async (b) => {
+  const { context, page } = await open(b);
+  await tap(page, ...DOUBLE_SETUP, 24, 10, 11, 13);
+  assert.deepEqual(await banner(page), { multi: null, shots: '5 Kurze' });
+  await context.close();
+});
+
+test('banner: triple fits 360x640', async (b) => {
+  const { context, page } = await open(b, { viewport: { width: 360, height: 640 } });
+  await tap(page, ...TRIPLE_SETUP, 0);
+  for (const sel of ['.multi', '.big', '.small']) {
+    const r = await page.locator(`#bingo-banner ${sel}`).boundingBox();
+    assert.ok(r.x >= 0 && r.x + r.width <= 360 && r.y >= 0 && r.y + r.height <= 640, `${sel} out of view`);
+  }
+  await context.close();
+});
+
 (async () => {
   const browser = await chromium.launch();
   let failed = 0;
