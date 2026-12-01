@@ -9,6 +9,7 @@ Simple browser games, hosted on GitHub Pages.
 - [Denkfehler in Diskussionen](https://kingofkalk.github.io/ai-slop-games/denkfehler/) - `denkfehler/`
 - [Skandal-Quartett BRD](https://kingofkalk.github.io/ai-slop-games/skandal-quartett-brd/) - `skandal-quartett-brd/`
 - [Skandal-Quartett SPD](https://kingofkalk.github.io/ai-slop-games/skandal-quartett-spd/) - `skandal-quartett-spd/`
+- [AI Bingo](https://kingofkalk.github.io/ai-slop-games/ai-bingo/) - `ai-bingo/`
 
 ## Adding a game
 
@@ -28,4 +29,5 @@ node tests/bahn-verspaetungs-wuerfel.test.js
 node tests/denkfehler.test.js
 node tests/skandal-quartett-brd.test.js
 node tests/skandal-quartett-spd.test.js
+node tests/ai-bingo.test.js
 ```
