@@ -182,6 +182,15 @@
     pointer-events: none;
   }
   #bingo-banner[hidden] { display: none; }
+  #bingo-banner .multi {
+    margin-bottom: 4px;
+    font-size: clamp(28px, min(11vw, 11vh), 96px);
+    font-weight: 900;
+    line-height: 1;
+    color: var(--red);
+    text-shadow: 0 3px 0 var(--bg), 0 0 24px rgba(0, 0, 0, .8);
+    animation: pop .5s cubic-bezier(.2, 1.6, .4, 1) both;
+  }
   #bingo-banner .big {
     font-size: clamp(56px, min(22vw, 22vh), 200px);
     font-weight: 900;
@@ -227,7 +236,7 @@
   @media (prefers-reduced-motion: reduce) {
     .cell { transition: none; }
     .cell:active:not(:disabled) { transform: none; }
-    #bingo-banner, #bingo-banner .big, #bingo-banner .small { animation: none; }
+    #bingo-banner, #bingo-banner .multi, #bingo-banner .big, #bingo-banner .small { animation: none; }
   }
 </style>
 </head>
@@ -260,6 +269,7 @@
 
 <canvas id="fireworks" aria-hidden="true"></canvas>
 <div id="bingo-banner" role="status" aria-live="polite" hidden>
+  <div class="multi" hidden></div>
   <div class="big">BINGO!</div>
   <div class="small">5 Kurze</div>
 </div>
@@ -472,7 +482,15 @@
     document.body.dataset.fireworks = 'idle';
   }
 
-  function showBanner() {
+  const multi = banner.querySelector('.multi');
+  const shots = banner.querySelector('.small');
+  const MULTI = { 2: 'DOPPEL', 3: 'DREIFACH' };
+
+  // n = lines completed by one tap; 5 Kurze per line
+  function showBanner(n) {
+    multi.hidden = n < 2;
+    multi.textContent = MULTI[n] || `${n}×`;
+    shots.textContent = `${5 * n} Kurze`;
     banner.hidden = false;
     // restart the pop animation on repeated bingos
     banner.querySelectorAll('div').forEach((el) => {
@@ -490,7 +508,7 @@
   }
 
   document.addEventListener('bingo', (e) => {
-    showBanner();
+    showBanner(e.detail.lines.length);
     if (reduced.matches) return;
     const count = 5 * e.detail.lines.length;
     // first rocket now so the show starts on the tap, rest staggered
